@@ -77,14 +77,18 @@ neighbor is whitespace, punctuation other than `~`, or the start of a block; an
 element neighbor fails because its output is unknown.
 
 The alternatives were the exact emitted-Markdown check, which a handler cannot
-perform; encoding edge characters as character references (accepted in round
-2), which needs the same emitted text and is now kept only as a "not
-implemented" note, as the emphasis section does for its exact rule; and always
-writing tildes, which is Pure mode and is lossy (`H<sub>2</sub>O` becomes
-literal `H~2~O`). The conservative rule costs some subscripts that could have
-been tildes, such as `H<sub>2</sub>O` and runs of adjacent subscripts, but the
+perform; encoding edge characters as character references (accepted in round 2),
+which needs the same emitted text and is now kept only as a "not implemented"
+note, as the emphasis section does for its exact rule; and always writing
+tildes, which is Pure mode and is lossy (`H<sub>2</sub>O` becomes literal
+`H~2~O`). The conservative rule costs some subscripts that could have been
+tildes, such as `H<sub>2</sub>O` and runs of adjacent subscripts, but the
 fallback is still correct HTML, so Faithful mode is designed never to emit
-Markdown that reads differently from the input. It kept the change inside one
-handler (`src/element_handler/sub.rs`) and its tests, and taught me to check a
-rule against what the code can actually observe, not only against the
-specification of the format.
+Markdown that reads differently from the input. The review of the final commit
+posted on the pull request confirmed this: Faithful mode held up on about 50
+tricky inputs, each becoming a subscript that reads back correctly or staying
+HTML, while both bugs it found were in Pure mode, which merges adjacent
+subscripts and judged their adjacency from the DOM optimistically. The rule also
+kept the change inside one handler (`src/element_handler/sub.rs`) and its tests,
+and taught me to check a rule against what the code can actually observe, not
+only against the specification of the format.
